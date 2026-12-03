@@ -1,0 +1,22 @@
+name: e850
+on:
+  workflow_dispatch:
+    inputs:
+      lo: {required: true}
+      span: {required: true, description: "range per job"}
+      k: {default: "3"}
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gcc -O2 -o s erdos850/s850.c -lm
+          ./s 2 100000000 2 | grep -c FOUND
+          LO=$(python3 -c "print(${{ inputs.lo }}+${{ matrix.i }}*${{ inputs.span }})"); SP=${{ inputs.span }}; P=$(nproc); C=$((SP/P))
+          for t in $(seq 0 $((P-1))); do a=$((LO+t*C)); b=$((LO+(t+1)*C)); [ $t -eq $((P-1)) ] && b=$((LO+SP)); ./s $a $b ${{ inputs.k }} > o$t.txt & done; wait
+          cat o*.txt | tee out-${{ matrix.i }}.txt; echo "nproc=$P"
+      - uses: actions/upload-artifact@v4
+        with: {name: "out-${{ matrix.i }}", path: "out-*.txt"}
