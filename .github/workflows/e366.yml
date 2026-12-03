@@ -1,0 +1,20 @@
+name: e366
+on:
+  workflow_dispatch:
+    inputs:
+      L: {required: true, description: "search all 3-full m <= 10^L"}
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gcc -O2 -march=native -o s erdos366/s366.c -lm
+          ./s 12 0 1 | grep -c VAL
+          P=4; NS=$((20*P))
+          for t in $(seq 0 $((P-1))); do ./s ${{ inputs.L }} $(( ${{ matrix.i }}*P+t )) $NS > o$t.txt & done; wait
+          cat o*.txt | tee out-${{ matrix.i }}.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "out-${{ matrix.i }}", path: "out-*.txt"}
