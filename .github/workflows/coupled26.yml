@@ -21,7 +21,7 @@ jobs:
           pip install -q numpy
           cd coupled26
           P=4; export NSH=$((20*P)) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-          for t in $(seq 0 $((P-1))); do SH=$((I*P+t)) timeout 20400 python -u qpbb_tay.py $MODE $TGT 8 > o$t.txt 2>&1; echo "exit=$?" >> o$t.txt & done; wait
+          for t in $(seq 0 $((P-1))); do ( SH=$((I*P+t)) timeout 20400 python -u qpbb_tay.py $MODE $TGT 8 > o$t.txt 2>&1; echo "exit=$?" >> o$t.txt ) & done; wait
           for t in $(seq 0 $((P-1))); do echo "== lane $((I*P+t))"; cat o$t.txt; done | tee ../out-$I.txt
       - uses: actions/upload-artifact@v4
         if: always()
