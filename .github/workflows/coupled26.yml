@@ -1,0 +1,28 @@
+name: coupled26
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {required: true, description: "hex | hexhalf | small"}
+      target: {required: true, description: "loss to prove, e.g. 0.006"}
+      d0: {required: false, default: "14", description: "shared split depth before sharding"}
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    env:
+      I: ${{ matrix.i }}
+      MODE: ${{ inputs.mode }}
+      TGT: ${{ inputs.target }}
+      D0: ${{ inputs.d0 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q numpy
+          cd coupled26
+          P=4; export NSH=$((20*P)) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+          for t in $(seq 0 $((P-1))); do SH=$((I*P+t)) timeout 20400 python -u qpbb_tay.py $MODE $TGT 8 > o$t.txt 2>&1; echo "exit=$?" >> o$t.txt & done; wait
+          for t in $(seq 0 $((P-1))); do echo "== lane $((I*P+t))"; cat o$t.txt; done | tee ../out-$I.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "out-${{ matrix.i }}", path: "out-*.txt"}
