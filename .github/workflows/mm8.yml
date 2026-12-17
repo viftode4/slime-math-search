@@ -1,0 +1,31 @@
+name: mm8
+on:
+  workflow_dispatch:
+    inputs:
+      target: {default: "49"}
+      minutes: {default: "30"}
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg:
+          - {name: A, plus: "50000", restart: "300000"}
+          - {name: B, plus: "2000", restart: "300000"}
+          - {name: C, plus: "20000", restart: "300000"}
+          - {name: D, plus: "0", restart: "300000"}
+    steps:
+      - uses: actions/checkout@v4
+      - name: walk from standard 64, 4 seeds, plateau ${{ matrix.cfg.name }}
+        run: |
+          cd mm4 && gcc -O2 -o flipmm3 flipmm3.c
+          for t in 1 2 3 4; do
+            timeout $(( ${{ inputs.minutes }} * 60 )) ./flipmm3 ${{ inputs.target }} $t 100000000000000 ${{ matrix.cfg.restart }} w${{ matrix.cfg.name }}$t ${{ matrix.cfg.plus }} > log${{ matrix.cfg.name }}$t.txt 2>&1 || true &
+          done
+          wait
+          for f in log*.txt; do echo "== $f"; grep -E "rank|WITNESS|BUG|done" $f | tail -2; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "mm8-${{ matrix.cfg.name }}", path: "mm4/log*.txt"}
