@@ -1,0 +1,27 @@
+name: mm7
+on:
+  workflow_dispatch:
+    inputs:
+      target: {default: "47"}
+      minutes: {default: "50"}
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: walk from standard 64 start (flipmm3), 4 seeds, control for 47
+        run: |
+          cd mm4 && gcc -O2 -o flipmm3 flipmm3.c
+          P=$(nproc)
+          for t in $(seq 0 $((P-1))); do
+            s=$(( ${{ matrix.i }} * 100 + t + 1 ))
+            timeout $(( ${{ inputs.minutes }} * 60 )) ./flipmm3 ${{ inputs.target }} $s 100000000000000 300000 w$s 50000 > log$s.txt 2>&1 || true &
+          done
+          wait
+          grep -h -e WITNESS -e "rank 4[0-6]" -e BUG log*.txt | sort | uniq -c || true
+          for f in log*.txt; do echo "== $f"; tail -3 $f; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "mm7-${{ matrix.i }}", path: "mm4/log*.txt\nmm4/w*.txt"}
