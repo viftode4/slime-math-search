@@ -21,3 +21,10 @@ assert original in chains(11, 5)
 assert (1, 2, 3, 9, 11) in shorter
 assert min(len(set(s) - set(original)) for s in shorter) == 2
 print(shorter)
+
+original = (1, 2, 3, 5, 7, 21, 23)
+shorter = [s for s in chains(24, 5) if s[-1] == 23]
+assert original in chains(24, 6)
+assert shorter == [(1, 2, 4, 6, 24, 23)]
+assert set(shorter[0]) - set(original) == {4, 6, 24}
+print(shorter)
