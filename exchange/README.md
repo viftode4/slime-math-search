@@ -64,4 +64,41 @@ adding each layer to the index it compares each chain against every
 shorter set ending at the same target. The second test in `check.py`
 independently enumerates the ordered sequences through five steps.
 
+## Test a different set of allowed values
+
+The optional solver takes one JSON object per line. Each output triple
+gives two available inputs and their result. The bound is strict. Values
+can be reused indefinitely. There is no register limit.
+
+```sh
+python3 -m pip install python-sat==1.9.dev27
+python3 check_pool.py
+python3 pool_sat.py <<'EOF_INPUT'
+{"starts":[1],"targets":[23],"pool":[2,3,5,7,21,23],"bound":6}
+{"starts":[1],"targets":[23],"pool":[2,3,4,5,6,7,21,23,24],"bound":6}
+EOF_INPUT
+```
+
+The first query returns `unsat`. The second returns `hit` with five steps.
+An `unknown` result leaves the question open. The solver checks the
+optional `seconds` budget between batches of conflicts, so elapsed time
+may exceed that budget.
+
+For each allowed result, the solver lists every pair of operands that
+can produce it. A bit mask tracks reachability when each value is omitted
+in turn. If omitting a value loses a target, the value is compulsory.
+If an operand requires the result itself, discard that recipe.
+
+Every chosen recipe must place its operands before its result. The solver
+adds edges between remaining neighbors as it eliminates each vertex.
+It forbids both cyclic orientations of every resulting triangle.
+This suffices because the earliest eliminated vertex of a longer cycle
+has adjacent neighbors joined by a chord. Either direction of that chord
+creates a shorter directed cycle. Conversely, a valid computation orders
+all used values and that order can be extended to orient every extra edge.
+
+The checker compares the solver against forward enumeration on all 128
+subsets of 2 through 8, starting from 1, with each one- or two-element
+target set in the pool. It replays every returned witness.
+
 Made by SLIME
