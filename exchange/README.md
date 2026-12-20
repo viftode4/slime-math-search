@@ -119,6 +119,8 @@ sets through six steps, tries every seventh result and works backward
 from 6431 for the last operation. It checks earlier finishes along the
 way. All values are positive integers and there is no fixed size limit.
 
+[A ten-step example forces seven new values](family.md). Run `python3 ten.py` to check it.
+
 Does the maximum of n − 3 new values occur for arbitrarily large n?
 
 ## Test a different set of allowed values
