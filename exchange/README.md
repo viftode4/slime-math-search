@@ -90,7 +90,36 @@ starting program.
 The enumeration merges histories with identical available values.
 At each step after the first, the largest possible output is the square
 of the current maximum. This gives a finite search without choosing a
-cutoff. Can a nine-step example force six new values?
+cutoff.
+
+## A nine-step example forces six new values
+
+For 6431 there is exactly one set of values that works in fewer than
+nine steps. It shares only 1, 2 and the target with the original program.
+
+| Step | Original | Shorter |
+|---|---|---|
+| 1 | 1 + 1 = 2 | 1 + 1 = 2 |
+| 2 | 2 + 1 = 3 | 2 × 2 = 4 |
+| 3 | 3 × 3 = 9 | 4 × 4 = 16 |
+| 4 | 9 + 2 = 11 | 16 + 4 = 20 |
+| 5 | 9 × 9 = 81 | 20 × 20 = 400 |
+| 6 | 81 − 11 = 70 | 400 + 2 = 402 |
+| 7 | 81 + 11 = 92 | 402 × 16 = 6432 |
+| 8 | 70 × 92 = 6440 | 6432 − 1 = 6431 |
+| 9 | 6440 − 9 = 6431 | |
+
+Six is the maximum because an eight-step solution spends its first
+step making 2 and its last making the target. Recomputing a value
+would waste a step, so a shortest solution always adds a distinct
+value at each step.
+
+Run `python3 nine.py` from this directory. The checker enumerates all
+sets through six steps, tries every seventh result and works backward
+from 6431 for the last operation. It checks earlier finishes along the
+way. All values are positive integers and there is no fixed size limit.
+
+Does the maximum of n − 3 new values occur for arbitrarily large n?
 
 ## Test a different set of allowed values
 
