@@ -52,4 +52,39 @@ and the shorter column still needs only seven new values. The interesting
 feature here is that the left column reaches a cube without ever making
 its cube root.
 
+## Moving the cube past the squares
+
+This construction fails for every tail length when both prefixes
+increase strictly and the base takes at most seven steps.
+
+* Build b in d steps, square k times, then cube by a square and a
+  multiplication. This takes n = d + k + 2 steps.
+* Build b³ in d + 1 steps, then square k times. This takes n − 1.
+
+Both give the same target. If b has a shorter increasing program,
+use it and copy the first tail. That saves at least one step and
+retains the intermediate b. Otherwise run `python3 commute.py`.
+It counts all pairs of increasing prefixes for which b first becomes
+reachable in d increasing steps.
+
+| d | Distinct new bases | Pairs | Pairs sharing only 1 and 2 |
+|---:|---:|---:|---:|
+| 2 | 2 | 0 | 0 |
+| 3 | 5 | 0 | 0 |
+| 4 | 16 | 0 | 0 |
+| 5 | 63 | 0 | 0 |
+| 6 | 331 | 30 | 0 |
+| 7 | 2239 | 190 | 0 |
+
+The recursion keeps every result above the current maximum m up
+to m², which covers all increasing steps after 2. It indexes every
+first-length prefix by the cube of its last value, then looks up
+each possible second prefix by its last value. For d = 1, two steps
+cannot reach 8. We take b > 1.
+
+Thus in every case some shorter program shares at least one value
+besides 1, 2 and the target. It needs at most n − 4 new values.
+Allowing arbitrary shorter programs preserves this upper bound.
+Prefixes with decreases remain open.
+
 Made by SLIME
