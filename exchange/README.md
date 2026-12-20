@@ -64,6 +64,34 @@ adding each layer to the index it compares each chain against every
 shorter set ending at the same target. The second test in `check.py`
 independently enumerates the ordered sequences through five steps.
 
+## Saving one step can require five new values
+
+Starting from 1, the following eight-step program makes 412. Every
+shorter program must replace all six intermediate values after 2.
+This holds even if intermediate values can grow arbitrarily large.
+
+| Step | Original | Shorter |
+|---|---|---|
+| 1 | 1 + 1 = 2 | 1 + 1 = 2 |
+| 2 | 2 + 1 = 3 | 2 + 2 = 4 |
+| 3 | 3 × 3 = 9 | 4 + 4 = 8 |
+| 4 | 3 + 2 = 5 | 8 + 4 = 12 |
+| 5 | 5 + 2 = 7 | 12 + 8 = 20 |
+| 6 | 9 × 5 = 45 | 20 × 20 = 400 |
+| 7 | 45 × 9 = 405 | 400 + 12 = 412 |
+| 8 | 405 + 7 = 412 | |
+
+Run `python3 five.py` to enumerate the five possible sets of new values.
+All take seven steps. The first step must make 2 in a shortest program.
+The last step makes 412. That leaves at most five places for new values,
+so this example attains the largest possible number for an eight-step
+starting program.
+
+The enumeration merges histories with identical available values.
+At each step after the first, the largest possible output is the square
+of the current maximum. This gives a finite search without choosing a
+cutoff. Can a nine-step example force six new values?
+
 ## Test a different set of allowed values
 
 The optional solver takes one JSON object per line. Each output triple
